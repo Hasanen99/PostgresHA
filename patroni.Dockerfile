@@ -3,7 +3,6 @@ FROM postgres:16
 # FROM debian:stable-slim
 
 USER root
-
 RUN apt update && \
     apt upgrade -y && \
     apt install patroni -y && \
