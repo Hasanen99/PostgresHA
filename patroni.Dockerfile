@@ -9,6 +9,7 @@ RUN apt update && \
     apt install python3-pip -y && \
     apt install python3-etcd -y && \
     apt install vim -y && \
+    apt install postgresql-16-pgvector && \
     mkdir /var/log/patroni
 
 USER postgres
