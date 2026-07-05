@@ -1,0 +1,60 @@
+scope: promise_cluster
+name: pgn1
+
+# log:
+#   traceback_level: DEBUG
+#   level: DEBUG
+#   dir: /var/log/patroni/
+#   file_num: 5
+
+restapi:
+  listen: 0.0.0.0:8008
+  connect_address: 192.168.12.60:8008
+
+etcd3: # To be working with API V3 of etcd use (etcd3) instead of (etcd)
+  protocol: http
+  hosts: 192.168.12.50:2379,192.168.12.51:2379,192.168.12.52:2379
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout : 10
+    maximum_lag_on_failover: 1048576
+    postgresql:
+      parameters:
+        hot_standby: 'on'
+        max_connections: 100
+        max_locks_per_transaction: 64
+        max_prepared_transactions: 0
+        max_replication_slots: 10
+        max_wal_senders: 10
+        max_worker_processes: 8
+        track_commit_timestamp: 'off'
+        wal_keep_size: 128MB
+        wal_level: replica
+        wal_log_hints: 'on'
+      use_pg_rewind: true
+      use_slots: true
+        #add other postgres DB parameters to start with
+
+  initdb:
+  - encoding: UTF8
+  - data-checksums
+
+  pg_hba:
+  - host replication repli 192.168.12.0/24 md5
+  - host all hauser 192.168.12.0/24 md5
+
+postgresql:
+  listen: 192.168.12.60:5432
+  connect_address: 192.168.12.60:5432
+  data_dir: /var/lib/postgresql/data
+  # bin_dir: /usr/bin
+  authentication:
+    replication:
+      username: repli
+      password: 900900
+    superuser:
+      username: hauser
+      password: postgres24

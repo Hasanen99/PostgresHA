@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: postgresql1
+  labels:
+    app: database
+    environment: development
+    
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      service: database
+      critical: Low
+  template:
+    metadata:
+      labels:
+        service: database
+        critical: Low
+
+    spec:
+      containers:
+      - name: postgres
+        image: git.elcld.net:9000/infra-private/elitesoftiq/payment_sdk/postgresql:13
+
+        env:
+          - name: POSTGRES_PASSWORD
+            value: "12345"
+
+        ports:
+        - containerPort: 5432
+          name: postgres
+
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql # Name of your headless service
+  labels:
+    service: database
+    critical: Low
+spec:
+  ports:
+    - port: 80 # The port your application listens on
+      name: http # Name for the port
+  clusterIP: None # This makes it a Headless Service
+  selector:
+    service: database
+    critical: Low
